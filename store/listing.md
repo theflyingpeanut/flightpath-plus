@@ -1,0 +1,43 @@
+# Text for addons.mozilla.org
+
+**Name:** Flightpath+
+
+**Summary** (250 characters at most)
+Average flight times, zooming without Ctrl, full flight lists and a dark mode for Flightradar24's history and replay pages. Unofficial, not made or approved by Flightradar24.
+
+**Description**
+Makes Flightradar24's flight history and replay pages easier to use.
+
+- Zoom the replay map by scrolling, no Ctrl needed
+- See the average, fastest and slowest flight time, and how late a flight usually is
+- Jump between flights with the same number from a list beside the map
+- Get the full flight table below the map, with filters, a flight time chart and a time zone switch
+- See an aircraft's most flown routes and flight time per day
+- Read the average flight time straight from the toolbar icon, which is only active on Flightradar24
+- Save favourite flights and aircraft in the toolbar menu
+- Dark mode
+
+Every feature can be switched off in the toolbar menu.
+
+UNOFFICIAL: this extension is not made, approved or supported by Flightradar24. Their terms don't allow modifying the service or accessing it with a program, and they can end a paid subscription over it. Use it at your own risk.
+
+PRIVACY: nothing is collected. Settings, favourites and flight lists stay in your browser. The extension only contacts flightradar24.com, and only if you switch on automatic loading, which is off at first. It then loads one history page per replay you open.
+
+**This add-on requires payment:** leave unticked. How much history is listed depends on the user's Flightradar24 plan.
+
+**Support website:** the GitHub issues page. **Support email:** optional, and shown publicly.
+
+**License:** MIT
+
+**Privacy policy:** paste PRIVACY.md
+
+**Contributions URL** (under "Edit details" after submitting): Ko-fi or Buy Me a Coffee page. Only one fits, both are accepted.
+
+**Notes for reviewers**
+All code is hand-written plain JavaScript, with no build step, libraries or remote code. To test without an account: open a flight's history page on flightradar24.com, then press Play on a flight. The toolbar menu switches each feature. The only network request is a same-site GET of the flight's history page, made only when "Load flight times and the list automatically" is switched on (off by default), at most once per replay.
+
+**Screenshots** (1280 x 800, real pages, no account name visible)
+1. Replay page with the flight time panel
+2. Full flight table with the chart
+3. Dark live map
+4. Toolbar menu

@@ -1,0 +1,62 @@
+const P=require('../src/parse.js'),a=require('assert');
+a.equal(P.duration('5h 8min'),308);a.equal(P.duration('48min'),48);a.equal(P.duration('–'),null);a.equal(P.duration(''),null);
+a.equal(P.clock('Landed 11:10 AM'),670);a.equal(P.clock('12:05 AM'),5);a.equal(P.clockDiff(5,1435),10);a.equal(P.clockDiff(1435,5),-10);
+a.equal(P.flightNumber('United Airlines UA1607 flight history 28DEC26 | Flightradar24'),'UA1607');
+a.equal(P.flightNumber('United Airlines UA1607 flight tracking and history | Flightradar24'),'UA1607');
+a.equal(P.utcDate('28 Dec 2026\nTIME\n1:21 pm UTC').toISOString(),'2026-12-28T13:21:00.000Z');
+a.equal(P.row(['','05 Jan 2027','X','Y','A319','– Not available','9:00 AM','–','10:08 AM','Scheduled']),null);
+const r=P.row(['28 Dec 2026','Washington','San Francisco','B789 N29968','5h 8min','8:15 AM','9:01 AM','11:11 AM','Landed 11:10 AM','','Play']);
+a.equal(r.minutes,308);a.equal(r.late,-1);
+const seen='28 Dec 2026\t\nWashington\n\t\nSan Francisco\n\t\nB789\nN29968\n\t5h 8min\t8:15 AM\t9:01 AM\t11:11 AM\t\nLanded 11:10 AM\n\t\n\tPlay\n28 Dec 2026'.split(/[\n\t]+/);
+a.deepEqual(P.row(seen),{date:'28 Dec 2026',from:{name:'Washington',code:''},to:{name:'San Francisco',code:''},minutes:308,late:-1});
+a.deepEqual(P.row(['28 Dec 2026','Washington','(IAD)','San Francisco (SFO)','B789','5h 8min','08:15','09:01','11:11','Landed','11:10']),{date:'28 Dec 2026',from:{name:'Washington',code:'IAD'},to:{name:'San Francisco',code:'SFO'},minutes:308,late:-1});
+const o=P.sentence('In the last seven days, it was flown from Washington (IAD) to San Francisco (SFO) with an average flight time of 5h 18min, typically arriving 17 minutes early.');
+a.deepEqual(o,{from:{name:'Washington',code:'IAD'},to:{name:'San Francisco',code:'SFO'},average:318,late:-17,own:true});
+// Wide layout on a Gold account: city, then both airport codes; two routes under one number
+const mk=(d,f,fc,t,tc,m)=>P.row([d,f,fc,'K'+fc,t,tc,'K'+tc,'B739','N1',m,'8:15 AM','8:30 AM','11:11 AM','Landed 11:01 AM']);
+const rs=P.routes([mk('29 Dec 2026','Washington','IAD','San Francisco','SFO','5h 10min'),mk('28 Dec 2026','Washington','IAD','San Francisco','SFO','5h 20min'),mk('1 Nov 2026','Indianapolis','IND','Denver','DEN','2h 20min'),mk('2 Nov 2026','Indianapolis','IND','Denver','DEN','2h 24min'),mk('3 Nov 2026','Washington','DCA','San Francisco','SFO','5h 50min')]);
+a.deepEqual(rs.map(x=>[P.label(x.from),P.label(x.to),x.average,x.count]),[['Washington (IAD)','San Francisco (SFO)',315,2],['Indianapolis (IND)','Denver (DEN)',142,2],['Washington (DCA)','San Francisco (SFO)',350,1]]);
+const card='UNITED AIRLINES\nUAL1607\nUA1607\nIAD\nWashington\nOn ground\nSFO\nSan Francisco\nDATE';
+a.deepEqual(rs.map(x=>P.onRoute(x,card)),[true,false,false]);
+a.equal(P.onRoute({from:rs[0].to,to:rs[0].from},card),false);
+a.equal(P.onRoute({from:'Indianapolis',to:'KIND'},card),false);
+
+a.equal(P.playbackId('https://www.flightradar24.com/data/playback/4328911B?x=1'),'4328911b');a.equal(P.playbackId('/data/playback/hello'),null);a.equal(P.playbackId('/data/flights/ua1607'),null);
+a.deepEqual(P.mergeFlights([{id:'b',date:'29 Dec 2026',n:1}],[{id:'a',date:'1 Nov 2026'},{id:'b',date:'29 Dec 2026',n:0},{id:'c',date:'30 Dec 2026'}],9).map(f=>f.id+(f.n??'')),['c','b1','a']);
+
+const w=P.listing(['03 Jan 2027','Washington','IAD','KIAD','San Francisco','SFO','KSFO','B789','–','Not available','8:15 AM','–','11:11 AM','Scheduled']);
+a.deepEqual([w.from.code,w.to.code,w.type,w.reg,w.minutes,w.std,w.atd,w.sta,w.status,P.tone(w)],['IAD','SFO','B789','',null,'8:15 AM','','11:11 AM','Scheduled','plain']);
+const e=P.listing(['30 Dec 2026','Washington','IAD','KIAD','San Francisco','SFO','KSFO','B789','N29978','–','8:15 AM','–','11:11 AM','Estimated dep. 8:36 AM']);
+a.deepEqual([e.reg,e.status,P.tone(e)],['N29978','Estimated dep. 8:36 AM','late']);
+const x=P.listing(['28 Dec 2026','Washington','IAD','San Francisco','SFO','B789','N29968','5h 8min','8:15 AM','9:01 AM','11:11 AM','Landed','11:10 AM','Play','28 Dec 2026']);
+a.deepEqual([x.minutes,x.atd,x.status,P.tone(x)],[308,'9:01 AM','Landed 11:10 AM','good']);
+
+const D={name:'Washington',code:'IAD'},E={name:'San Francisco',code:'SFO'},F={name:'Indianapolis',code:'IND'},G={name:'Denver',code:'DEN'};
+const fl=P.fleet([{from:F,to:G,type:'B738',status:'Scheduled',id:''},...[1,2,3].map(i=>({from:F,to:G,type:'A319',status:'Landed 9:00 AM',id:'f'+i})),{from:D,to:E,type:'B739',status:'Landed 9:00 AM',id:'x'},{from:D,to:E,type:'ZZZ9',status:'Diverted to DEN',id:'y'},{from:D,to:E,type:'B739',status:'Landed 9:00 AM',id:'z'},{from:D,to:E,type:'B789',status:'Canceled',id:''}],'x');
+a.deepEqual(fl.map(r=>[r.from.code,r.total,r.types.map(t=>t.code+t.count+t.name).join()]),[['IAD',3,'B7392Boeing 737-900,ZZZ91'],['IND',3,'A3193Airbus A319']]);
+
+for(const p of ['/','/UAL61/432e2089','/ual61/432e2089','/UAL61','/51.47,-0.46/6','/-33.9,151.2/8'])a.ok(P.isLiveMap(p),p);
+for(const p of ['/premium','/blog/','/data/flights/ua61','/data/playback/432e2089','/account/feed-stats/','/terms-of-service'])a.ok(!P.isLiveMap(p),p);
+a.equal(P.listing(['06 Jan 2027','Melbourne','MEL','YMML','San Francisco','SFO','KSFO','789','–','12:45 PM','–','8:10 AM','Scheduled']).type,'789');
+a.equal(P.flightNumber('Qatar Cargo QTR49L flight history 24DEC26 | Flightradar24'),'QTR49L');a.equal(P.flightNumber('Ryanair RYR8K3 flight history'),'RYR8K3');
+a.equal(P.historyPath('QTR49L'),'/data/callsigns/qtr49l');a.equal(P.historyPath('UA1607'),'/data/flights/ua1607');a.equal(P.historyPath('U21234'),'/data/flights/u21234');
+a.equal(P.callSign('/data/callsigns/qtr49l'),'QTR49L');a.equal(P.callSign('/data/flights/ua1607'),null);
+const q=['24 Dec 2026','QR8124','Lagos','LOS','DNMM','Nairobi','NBO','HKJK','B77L','A7-BTL','3h 30min','–','10:52 AM','–','Landed 5:22 PM'],q1=P.listing(q);
+a.deepEqual([q1.from.name,q1.to.code,q1.type,q1.reg,q1.minutes,q1.std,q1.atd,q1.sta,P.tone(q1)],['Lagos','NBO','B77L','A7-BTL',210,'','10:52 AM','','plain']);
+a.deepEqual([P.row(q).from.name,P.row(q).minutes,P.row(q).late],['Lagos',210,null]);
+const q2=P.listing(q.map(x=>x==='3h 30min'?'–':x));a.deepEqual([q2.minutes,q2.std,q2.atd],[null,'','10:52 AM']);
+const q3=P.listing(['24 Dec 2026','Lagos','LOS','DNMM','Nairobi','NBO','HKJK','QTR49L','3h 30min','–','10:52 AM','–','Landed 5:22 PM'],true);
+a.deepEqual([q3.flight,q3.type,q3.reg,q3.to.name,q3.minutes],['QTR49L','','','Nairobi',210]);a.equal(P.aircraft('/data/aircraft/a7-btl'),'A7-BTL');a.equal(P.aircraft('/data/flights/ua1'),null);
+const T=require('../src/time.js'),iso=ms=>ms===null?null:new Date(ms).toISOString().slice(0,16);
+const qf={date:'24 Dec 2026',from:{name:'Lagos',code:'LOS'},to:{name:'Nairobi',code:'NBO'},std:'',atd:'10:52 AM',sta:'',status:'Landed 5:22 PM',minutes:270};
+a.deepEqual(Object.values(T.moments(qf)).map(iso),[null,'2026-12-24T09:52',null,'2026-12-24T14:22']);
+const late={date:'28 Dec 2026',from:{name:'Washington',code:'IAD'},to:{name:'San Francisco',code:'SFO'},std:'10:15 PM',atd:'12:20 AM',sta:'1:11 AM',status:'Landed 3:10 AM',minutes:350};
+a.deepEqual(Object.values(T.moments(late)).map(iso),['2026-12-29T03:15','2026-12-29T05:20','2026-12-29T09:11','2026-12-29T11:10']);
+a.deepEqual(T.show('Landed 3:10 AM',T.moments(late).status,'UTC','28 Dec 2026'),{text:'Landed 11:10 AM',day:1,known:true});
+a.deepEqual(T.show('22:15',T.moments(late).std,'Europe/Berlin','28 Dec 2026'),{text:'04:15',day:1,known:true});
+a.equal(T.show('9:00 AM',null,'UTC','28 Dec 2026').known,false);
+a.ok(T.pageUsesAirportTime([qf,late]));a.ok(!T.pageUsesAirportTime([{...late,status:'Landed 6:10 AM'}]));
+a.deepEqual(['Landed 1:00','Estimated dep. 8:36 AM','Est. 10:52 AM','Canceled','Scheduled','Diverted to DEN'].map(P.group),['Landed','Upcoming','In the air','Canceled','Upcoming','Diverted']);
+const us=P.usage([qf,{...qf,date:'22 Dec 2026',from:qf.to,to:qf.from,minutes:210},{...late,date:'21 Dec 2026',minutes:null},{...qf,status:'Scheduled',date:'30 Dec 2026'}],T.dayOf);
+a.deepEqual([us.flights,us.untimed,us.days,us.perDay,us.pairs.map(p=>p.from.code+p.count+p.back)],[3,1,4,120,['LOS2true','IAD1false']]);
+console.log('unit ok');

@@ -1,0 +1,84 @@
+name: Bug report
+description: Something looks wrong or doesn't work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This extension is unofficial. Please don't report its bugs to Flightradar24.
+        **Reports are public.** Don't post passwords, your email address or account details, and check screenshots for them.
+  - type: dropdown
+    id: page
+    attributes:
+      label: Where does it happen?
+      options:
+        - Live map
+        - Flight history
+        - Flight replay (playback)
+        - Aircraft page
+        - Extension menu in the toolbar
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen?
+      placeholder: |
+        1. Open flight history for UA1607
+        2. Press Play on the first flight
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      description: Shown at the bottom of the extension's toolbar menu.
+      placeholder: 0.9.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Firefox 140
+    validations:
+      required: true
+  - type: dropdown
+    id: without
+    attributes:
+      label: Does it still happen with the extension switched off?
+      options:
+        - "No, only with the extension on"
+        - "Yes, so it may be Flightradar24 itself"
+        - I haven't tried
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      placeholder: Windows 11
+  - type: input
+    id: plan
+    attributes:
+      label: Flightradar24 plan
+      description: Pages differ between plans. Leave empty if you'd rather not say.
+      placeholder: Free, Silver, Gold or Business
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+  - type: textarea
+    id: details
+    attributes:
+      label: Copied details
+      description: If the extension offered a "Copy details", "Copy page details" or "Copy dark mode details" button, paste the result here. It can contain parts of the page, so remove anything personal first.
+      render: text

@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.10.2
+- "Report a bug" opens the bug report form on GitHub
+
+## 0.10.1
+- New icon: a plane in a clock ring, with violet instead of yellow highlights
+
+## 0.10.0
+- New name: Flightpath+
+- The toolbar icon is blue on Flightradar24 and grey elsewhere, and shows the average flight time of the page you are on
+
+## 0.9.0
+- First version prepared for public release
+- Added "Report a bug", Ko-fi and Buy Me a Coffee buttons to the toolbar menu
+- Automatic loading of flight history is now off until you switch it on
