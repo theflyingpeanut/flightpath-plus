@@ -39,6 +39,6 @@ All code is hand-written plain JavaScript, with no build step, libraries or remo
 2. `2-flight-history.png`: Average, fastest and slowest flight time, the aircraft types used, and how far each flight was from the average.
 3. `3-aircraft.png`: An aircraft's flight time per day and its most flown routes.
 4. `4-live-flight.png`: A flight in the air in dark mode, with the usual flight time and aircraft types below it.
-5. Still to come: the dark live map with a plane selected
+5. `5-live-map.png`: Dark mode for the live map's flight panel. Map data: Google.
 
 Leave out account names and the aircraft photos, which belong to their photographers.
