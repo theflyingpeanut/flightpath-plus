@@ -1,4 +1,4 @@
-# Push a tag such as v0.9.0 to build the zip and attach it to a draft release.
+# Start it with "Run workflow" under Actions. It builds the zips and attaches them to a draft release.
 # Uploading to Mozilla stays a manual step.
 name: Release
 on:
