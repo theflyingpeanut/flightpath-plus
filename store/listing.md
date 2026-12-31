@@ -31,8 +31,6 @@ PRIVACY: nothing is collected. Settings, favourites and flight lists stay in you
 
 **Privacy policy:** paste PRIVACY.md
 
-**Contributions URL** (under "Edit details" after submitting): Ko-fi or Buy Me a Coffee page. Only one fits, both are accepted.
-
 **Notes for reviewers**
 All code is hand-written plain JavaScript, with no build step, libraries or remote code. To test without an account: open a flight's history page on flightradar24.com, then press Play on a flight. The toolbar menu switches each feature. The only network request is a same-site GET of the flight's history page, made only when "Load flight times and the list automatically" is switched on (off by default), at most once per replay.
 

@@ -1,8 +1,8 @@
 "use strict";
 // The only place to fill in addresses. "" shows a greyed-out placeholder, null hides the button.
 const LINKS = {
-  kofi: "",         // your Ko-fi page name, the part after ko-fi.com/
-  buymeacoffee: "", // your Buy Me a Coffee page name, the part after buymeacoffee.com/
+  kofi: null,         // your Ko-fi page name, the part after ko-fi.com/
+  buymeacoffee: null, // your Buy Me a Coffee page name, the part after buymeacoffee.com/
   repository: "theflyingpeanut/flightpath-plus"    // GitHub "owner/name", used by "Report a bug"
 };
 const linkFor = {

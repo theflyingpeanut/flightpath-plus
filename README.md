@@ -30,13 +30,6 @@ Not in Mozilla's add-on store yet. To try it, see [INSTALL.md](INSTALL.md).
 
 Click the extension's toolbar icon and choose "Report a bug", or [open an issue](https://github.com/theflyingpeanut/flightpath-plus/issues/new/choose). Please don't report bugs of this extension to Flightradar24.
 
-## Support
-
-<!-- Blanks: once the pages exist, wrap each logo in a link, e.g. [<img ...>](https://ko-fi.com/NAME) -->
-<img src="assets/kofi.svg" height="32" alt="Ko-fi"> <img src="assets/buymeacoffee.svg" height="32" alt="Buy Me a Coffee">
-
-Links coming soon.
-
 ## Development
 
 No build step: `src/` is the extension.
@@ -47,4 +40,4 @@ No build step: `src/` is the extension.
 
 ## Privacy and licence
 
-The extension collects nothing, see [PRIVACY.md](PRIVACY.md). Licensed under [MIT](LICENSE). The Ko-fi and Buy Me a Coffee logos belong to their owners.
+The extension collects nothing, see [PRIVACY.md](PRIVACY.md). Licensed under [MIT](LICENSE).
