@@ -1,4 +1,4 @@
-# Flightpath+: install
+# Flightpath+ for Firefox: install
 
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
 2. Choose "Load Temporary Add-on" and pick the `flightpath-plus` zip.

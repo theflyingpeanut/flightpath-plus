@@ -1,36 +1,42 @@
 Flightpath+ for Chrome
-============================
-
-WHAT IT DOES (on flightradar24.com)
-- Zooms the replay map with plain scrolling, no Ctrl needed
-- Shows the average, fastest and slowest flight time
-- Lists the other flights with the same number, and the aircraft types used
-- Dark mode
+======================
+Also works in other browsers based on Chrome that can load unpacked extensions, such
+as Edge, Brave and Opera. Only tested in Chrome. Flightpath+ works best in Firefox.
 
 BEFORE YOU INSTALL
-This is a private extension, not made or approved by Flightradar24. Their terms do
-not allow modifying the site, and they can end a paid subscription over it. The risk
-looks small, but it is there, and it is yours to accept.
+Flightpath+ is unofficial, not made or approved by Flightradar24. Their terms do not
+allow modifying the site, and they can end a paid subscription over it. Use it at your
+own risk.
 
 INSTALL
 1. Unzip this file. On Windows: right-click it and choose "Extract all".
-   Put the folder "better-flight-map" somewhere it can stay. If you delete or move
-   it later, the extension stops working.
-2. In Chrome, open this address: chrome://extensions
-3. Turn on "Developer mode" at the top right.
-4. Click "Load unpacked" and choose the folder "better-flight-map"
+2. Move the folder "flightpath-plus" somewhere it can stay. If you delete or move it
+   later, the extension stops working.
+3. In Chrome, open this address: chrome://extensions
+4. Turn on "Developer mode" at the top right, and leave it on.
+5. Click "Load unpacked" and choose the folder "flightpath-plus"
    (the one that contains manifest.json).
-5. Reload any Flightradar24 tabs you have open.
+6. Reload any Flightradar24 tabs you have open.
+7. To see the icon, click the puzzle piece in the toolbar and pin Flightpath+.
 
-USE
+FIRST STEPS
 - Open a flight's history page once, for example
   https://www.flightradar24.com/data/flights/ua1607
   Then press Play on a flight. The times and the flight list appear beside the map.
-- To switch features on or off, click the puzzle piece in Chrome's toolbar and
-  choose Flightpath+.
+- Click the Flightpath+ icon to switch features on or off.
 - "Load flight times and the list automatically" is off at first. When it is on, the
   extension loads a flight's history page by itself, at most once per replay. That is
   convenient, but their terms also forbid automated access, so it adds to the risk.
+
+UPDATE
+It does not update itself. The version is at the bottom of the menu. New versions are at
+https://github.com/theflyingpeanut/flightpath-plus/releases
+1. Unzip the new version and replace the files in your "flightpath-plus" folder.
+2. Open chrome://extensions and click the round arrow under Flightpath+.
+Your settings and favourites stay.
+
+COMING FROM "BETTER FLIGHT MAP"
+Remove the old extension after you install this one. Its settings do not move over.
 
 REMOVE
 Open chrome://extensions and click "Remove" under Flightpath+.

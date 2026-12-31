@@ -3,10 +3,10 @@
 **Name:** Flightpath+
 
 **Summary** (250 characters at most)
-Average flight times, zooming without Ctrl, full flight lists and a dark mode for Flightradar24's history and replay pages. Unofficial, not made or approved by Flightradar24.
+Free: average flight times, zooming without Ctrl, full flight lists and a dark mode for Flightradar24's history and replay pages. Unofficial, not made or approved by Flightradar24.
 
 **Description**
-Makes Flightradar24's flight history and replay pages easier to use.
+Makes Flightradar24's flight history and replay pages easier to use. Flightpath+ is free. A free Flightradar24 account is enough for the last 7 days of flight history. Paid plans show more, and so does the extension.
 
 - Zoom the replay map by scrolling, no Ctrl needed
 - See the average, fastest and slowest flight time, and how late a flight usually is

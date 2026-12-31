@@ -16,4 +16,5 @@ jobs:
       - run: node tests/unit.js
       - run: node tests/links.js
       - run: python3 scripts/build.py
+      - run: python3 chrome/build.py
       - run: npx --yes web-ext@10 lint --source-dir src

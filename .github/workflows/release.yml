@@ -17,6 +17,7 @@ jobs:
       - run: node tests/unit.js
       - run: node tests/links.js
       - run: python3 scripts/build.py --release "$GITHUB_REF_NAME"
+      - run: python3 chrome/build.py
       - run: npx --yes web-ext@10 lint --source-dir src
       - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --draft --generate-notes
         env:
