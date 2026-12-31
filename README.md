@@ -40,4 +40,4 @@ No build step: `src/` is the extension.
 
 ## Privacy and licence
 
-The extension collects nothing, see [PRIVACY.md](PRIVACY.md). Licensed under [MIT](LICENSE).
+The extension collects nothing, see [PRIVACY.md](PRIVACY.md). Licensed under [MIT](LICENSE). The airport time zones in `src/zones.js` are combined from the npm packages airport-data-js (CC BY 4.0), @nwpr/airport-codes (OpenFlights data, ISC) and airport-timezone (MIT).
