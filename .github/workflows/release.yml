@@ -2,8 +2,7 @@
 # Uploading to Mozilla stays a manual step.
 name: Release
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -14,11 +13,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - run: echo "TAG=v$(node -p "require('./src/manifest.json').version")" >> "$GITHUB_ENV"
       - run: node tests/unit.js
       - run: node tests/links.js
-      - run: python3 scripts/build.py --release "$GITHUB_REF_NAME"
+      - run: python3 scripts/build.py --release "$TAG"
       - run: python3 chrome/build.py
       - run: npx --yes web-ext@10 lint --source-dir src
-      - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --draft --generate-notes
+      - run: gh release create "$TAG" dist/*.zip --draft --generate-notes --target "$GITHUB_SHA"
         env:
           GH_TOKEN: ${{ github.token }}
