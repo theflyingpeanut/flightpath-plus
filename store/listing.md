@@ -34,11 +34,11 @@ PRIVACY: nothing is collected. Settings, favourites and flight lists stay in you
 **Notes for reviewers**
 All code is hand-written plain JavaScript, with no build step, libraries or remote code. To test without an account: open a flight's history page on flightradar24.com, then press Play on a flight. The toolbar menu switches each feature. The only network request is a same-site GET of the flight's history page, made only when "Load flight times and the list automatically" is switched on (off by default), at most once per replay.
 
-**Screenshots** (1280 x 800, in `store/screenshots/`)
-1. `1-flight-history.png`: Average, fastest and slowest flight time, the aircraft types used, and how far each flight was from the average.
-2. `2-aircraft.png`: An aircraft's flight time per day and its most flown routes.
-3. `3-live-flight.png`: A flight in the air in dark mode, with the usual flight time and aircraft types below it.
-4. Still to come: a replay with the flight time panel
+**Screenshots** (1280 x 800, in `store/screenshots/`, with these captions)
+1. `1-replay.png`: See the usual flight time while you watch a replay, and jump between flights from the list. Map data: Google.
+2. `2-flight-history.png`: Average, fastest and slowest flight time, the aircraft types used, and how far each flight was from the average.
+3. `3-aircraft.png`: An aircraft's flight time per day and its most flown routes.
+4. `4-live-flight.png`: A flight in the air in dark mode, with the usual flight time and aircraft types below it.
 5. Still to come: the dark live map with a plane selected
 
 Leave out account names and the aircraft photos, which belong to their photographers.
