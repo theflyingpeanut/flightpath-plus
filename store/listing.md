@@ -32,7 +32,7 @@ PRIVACY: nothing is collected. Settings, favourites and flight lists stay in you
 **Privacy policy:** paste PRIVACY.md
 
 **Notes for reviewers**
-All code is hand-written plain JavaScript, with no build step, libraries or remote code. To test without an account: open a flight's history page on flightradar24.com, then press Play on a flight. The toolbar menu switches each feature. The only network request is a same-site GET of the flight's history page, made only when "Load flight times and the list automatically" is switched on (off by default), at most once per replay.
+All code is plain, readable JavaScript, with no minifier, bundler, libraries or remote code. `zones.js` holds a data table of airport codes and time zones, compiled from the public packages named at the top of that file. To test without an account: open a flight's history page on flightradar24.com, then press Play on a flight. The toolbar menu switches each feature. The only network request is a same-site GET of the flight's history page, made only when "Load flight times and the list automatically" is switched on (off by default), at most once per replay.
 
 **Screenshots** (1280 x 800, in `store/screenshots/`, with these captions)
 1. `1-replay.png`: See the usual flight time while you watch a replay, and jump between flights from the list. Map data: Google.
