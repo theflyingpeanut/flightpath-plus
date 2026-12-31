@@ -167,10 +167,11 @@
     return table;
   }
 
+  let listRoot = null; // the flight list on a history or aircraft page
   function listContainer(rows) {
     let n = rows[0].element.parentElement;
     while (n && rows.length > 1 && !n.contains(rows[rows.length - 1].element)) n = n.parentElement;
-    return n?.closest("table") || n;
+    return (listRoot = n?.closest("table") || n);
   }
 
   // Structure and text around the first listed flight, for fixing the reader. Holds nothing from the account menu.
@@ -1006,7 +1007,22 @@
   // The toolbar menu asks for this when someone reports a part that dark mode missed
   browser.runtime.onMessage.addListener((message, sender, reply) => { if (message === "dark-details") reply(Dark.details()); });
   let timer = 0;
-  const schedule = () => { timer ||= setTimeout(() => { timer = 0; update(); }, 500); };
+  let cost = 0; // how long the last update took. Slow ones on large pages run less often.
+  function run() {
+    timer = 0;
+    const start = performance.now();
+    update();
+    cost = performance.now() - start;
+  }
+  const schedule = () => { timer ||= setTimeout(run, Math.min(3000, Math.max(500, cost * 10))); };
+  const soon = () => { clearTimeout(timer); timer = setTimeout(run, 30); }; // after a click, so it feels immediate
+  // Clocks and adverts change all the time. Once the flight list is found, only changes to it or new lists matter.
+  const LISTED = /landed|scheduled|est\.|estimated|cancel|diverted|unknown/i;
+  function matters(m) {
+    if (!listRoot?.isConnected || onPlayback()) return true;
+    if (listRoot.contains(m.target)) return true;
+    return m.type === "childList" && [...m.addedNodes, ...m.removedNodes].some((n) => n === summary.host || n.contains?.(listRoot) || LISTED.test(n.textContent));
+  }
 
   document.addEventListener("visibilitychange", schedule);
   window.addEventListener("resize", () => { layoutFailed = false; clearLayout(); schedule(); });
@@ -1021,7 +1037,8 @@
       if (!settings.layout) clearLayout();
       if (!settings.times) root.removeAttribute("data-bfm-hide-card");
     }
-    schedule();
+    if (changes.favourites || changes.clock || changes.settings) soon();
+    else schedule();
   });
   // A page restored by the Back button may have missed changes saved meanwhile
   window.addEventListener("pageshow", async (e) => {
@@ -1040,7 +1057,7 @@
     ready = true;
     applyTheme(); // before the page is painted, to avoid a white flash
     const watch = () => {
-      new MutationObserver(schedule).observe(root, { childList: true, subtree: true, characterData: true });
+      watchPage((list) => { if (!timer && list.some(matters)) schedule(); }, { childList: true, characterData: true }).start();
       schedule();
     };
     if (onData()) return watch();

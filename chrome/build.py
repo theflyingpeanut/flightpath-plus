@@ -9,7 +9,7 @@ def swap(name, pairs):
     for a, b in pairs:
         assert s.count(a) == 1, (name, a); s = s.replace(a, b)
     open(os.path.join(out, name), "w", encoding="utf8").write(s)
-for n in ("zones.js", "parse.js", "time.js", "dark.js", "links.js", "page.css"): swap(n, [])
+for n in ("zones.js", "parse.js", "watch.js", "time.js", "dark.js", "links.js", "page.css"): swap(n, [])
 api = '"use strict";\nconst browser = globalThis.chrome;\n'
 swap("popup.js", [('"use strict";\n', api)])
 swap("popup.html", [])

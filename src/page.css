@@ -22,7 +22,7 @@
 :root[data-bfm-theme] main :is(tr, td, li, a):not(.gm-style *, [data-bfm-card] *) { transition: none !important; }
 :root[data-bfm-theme] [data-bfm-side="faster"]::after { color: #6fd08c; }
 :root[data-bfm-theme] [data-bfm-side="slower"]::after { color: #ffb066; }
-:root[data-bfm-theme] :is([data-bfm-measuring], [data-bfm-measuring] *):not(.gm-style *, [data-bfm-card] *) { transition: none !important; }
+:root[data-bfm-theme] :is([data-bfm-measuring], [data-bfm-measuring]:not([data-bfm-alone]) *):not(.gm-style *, [data-bfm-card] *) { transition: none !important; }
 :root[data-bfm-theme] [data-bfm-dark]::placeholder { color: #ababab !important; }
 :root[data-bfm-theme] [data-bfm-logo] { background-color: #fff !important; border-radius: 4px; }
 

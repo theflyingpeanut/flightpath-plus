@@ -10,7 +10,7 @@ const Dark = (() => {
   const LOGO = /airline|operator|logotype/i;
   const path = (img) => img.src.replace(/^https?:\/\/[^/]+/, "");
   let icons = [];
-  let on = false, queue = new Set(), frame = 0, hovered = new Set();
+  let on = false, queue = new Set(), frame = 0, wait = 0, lastFlush = 0, hovered = new Set();
 
   // Newer notations such as oklch() or color(): let the browser paint one pixel and read it back
   const painted = new Map();
@@ -90,7 +90,7 @@ const Dark = (() => {
     if (light) {
       const text = parse(cs.color);
       if (text && text.l < 0.6) { marks.push("ink"); vars["--bfm-ink"] = ink(text); }
-      const line = parse(cs.borderTopWidth !== "0px" ? cs.borderTopColor : cs.borderBottomWidth !== "0px" ? cs.borderBottomColor : cs.borderRightWidth !== "0px" ? cs.borderRightColor : cs.borderLeftColor);
+      const line = cs.borderWidth !== "0px" && parse(cs.borderTopWidth !== "0px" ? cs.borderTopColor : cs.borderBottomWidth !== "0px" ? cs.borderBottomColor : cs.borderRightWidth !== "0px" ? cs.borderRightColor : cs.borderLeftColor);
       if (line && line.a > 0 && (line.l > 0.6 || line.l < 0.45)) { marks.push("line"); vars["--bfm-line"] = line.l > 0.6 ? "#444" : "#999"; }
       if (e.ownerSVGElement) for (const [mark, value] of [["fill", cs.fill], ["stroke", cs.stroke]]) {
         const c = parse(value);
@@ -105,15 +105,12 @@ const Dark = (() => {
     for (const v of ["--bfm-bg", "--bfm-ink", "--bfm-line"]) e.style.removeProperty(v);
   }
 
-  function flush() {
-    frame = 0;
-    if (!on || !document.body) return;
-    queueChanges(observer.takeRecords());
-    // Parents before children: an element's colours depend on the surface it sits on
-    const starts = [...queue].filter((n) => n.isConnected && document.body.contains(n) && !n.closest(SKIP) && ![...ancestors(n)].some((p) => queue.has(p)));
-    queue = new Set();
+  // Applies the colours to these elements and everything in them, or only to the element itself if it is in `alone`.
+  // Parents before children: an element's colours depend on the surface it sits on.
+  function apply(starts, alone) {
     const all = new Set();
     for (const s of starts) {
+      if (alone?.has(s)) { all.add(s); continue; }
       const walk = document.createTreeWalker(s, NodeFilter.SHOW_ELEMENT, (n) => n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
       for (let n = s; n; n = walk.nextNode()) all.add(n);
     }
@@ -121,6 +118,7 @@ const Dark = (() => {
     for (const s of starts) {
       const inherited = original.get(s.parentElement);
       if (inherited) s.style.setProperty("--bfm-was", inherited);
+      if (alone?.has(s)) s.setAttribute("data-bfm-alone", "");
       s.setAttribute("data-bfm-measuring", inherited ? "was" : "");
     }
     for (const n of all) if (n.hasAttribute("data-bfm-dark")) unmark(n);
@@ -128,46 +126,114 @@ const Dark = (() => {
     const out = [];
     icons = [];
     for (const n of all) plan(n, out);
-    for (const s of starts) for (const i of s.querySelectorAll("[data-bfm-icon]")) i.removeAttribute("data-bfm-icon");
+    for (const s of starts) if (!alone?.has(s)) for (const i of s.querySelectorAll("[data-bfm-icon]")) i.removeAttribute("data-bfm-icon");
     for (const i of icons) i.setAttribute("data-bfm-icon", "");
     for (const [e, marks, vars] of out) {
       for (const [k, v] of Object.entries(vars)) e.style.setProperty(k, v);
       e.setAttribute("data-bfm-dark", marks.join(" "));
     }
     for (const s of starts) {
-      for (const img of s.querySelectorAll("img")) {
+      if (!alone?.has(s)) for (const img of s.querySelectorAll("img")) {
         if (LOGO.test(path(img)) && !img.closest(SKIP_LOGO)) img.toggleAttribute("data-bfm-logo", onLight.get(img.parentElement) === true);
       }
       s.setAttribute("data-bfm-measuring", "");
       s.style.removeProperty("--bfm-was");
-      getComputedStyle(s).color; // apply the new colours before transitions are allowed again
-      s.removeAttribute("data-bfm-measuring");
     }
-    observer.takeRecords(); // only our own changes since the last look
+    if (starts.length) getComputedStyle(starts[0]).color; // apply the new colours before transitions are allowed again
+    for (const s of starts) { s.removeAttribute("data-bfm-measuring"); s.removeAttribute("data-bfm-alone"); }
   }
+
+  const usable = (n) => n.isConnected && document.body.contains(n) && !n.closest(SKIP);
+  function flush() {
+    cancelAnimationFrame(frame);
+    clearTimeout(wait);
+    frame = wait = 0;
+    if (!on || !document.body) return;
+    queueChanges(watcher.take());
+    const starts = [...queue].filter((n) => usable(n) && ![...ancestors(n)].some((p) => queue.has(p)));
+    queue = new Set();
+    if (starts.length) apply(starts);
+    lastFlush = performance.now();
+    queueChanges(watcher.take(), true); // only our own changes since the last look
+    if (queue.size === 0) { cancelAnimationFrame(frame); clearTimeout(wait); frame = wait = 0; }
+  }
+
+  // A change on an element holding much of the page, such as a class on <body> while the map is dragged, rarely
+  // changes colours. It is looked at once things are quiet, in small portions while the browser has nothing to do.
+  const LARGE = 200, PORTION = 100;
+  const size = (e) => e.getElementsByTagName("*").length;
+  const large = new Set();
+  let line = [], quiet = 0, since = 0, idle = 0;
+  function later(e) {
+    large.add(e);
+    since ||= performance.now();
+    clearTimeout(quiet);
+    quiet = setTimeout(() => {
+      const again = [...large].filter((n) => usable(n) && ![...ancestors(n)].some((p) => large.has(p)));
+      large.clear();
+      since = 0;
+      line = [...again, ...line.filter((n) => !again.some((a) => a.contains(n)))];
+      idle ||= requestIdleCallback(portion, { timeout: 1000 });
+    }, performance.now() - since > 3000 ? 0 : 400);
+  }
+  function portion(deadline) {
+    idle = 0;
+    if (!on) { line = []; return; }
+    queueChanges(watcher.take());
+    do {
+      const starts = [], alone = new Set();
+      let count = 0;
+      while (line.length && count < PORTION) {
+        const e = line[0];
+        if (!usable(e)) { line.shift(); continue; }
+        const n = size(e);
+        if (n <= LARGE) { line.shift(); starts.push(e); count += n + 1; continue; }
+        if (starts.length) break;
+        line.shift();
+        starts.push(e);
+        alone.add(e);
+        line.unshift(...e.children);
+        break;
+      }
+      if (starts.length) apply(starts, alone);
+      queueChanges(watcher.take(), true);
+    } while (line.length && deadline.timeRemaining() > 6);
+    if (line.length) idle ||= requestIdleCallback(portion, { timeout: 1000 });
+  }
+
   function* ancestors(n) {
     for (let p = n.parentElement; p; p = p.parentElement) yield p;
   }
-  function add(node) {
+  // New parts at once, before they are seen. Changed ones at most ten times a second.
+  function add(node, changed) {
     if (node.nodeType !== 1) return;
+    if (changed && size(node) > LARGE) return later(node);
     queue.add(node);
-    frame ||= requestAnimationFrame(flush);
+    if (frame) return;
+    const pause = 100 - (performance.now() - lastFlush);
+    if (changed && pause > 0) wait ||= setTimeout(flush, pause);
+    else frame = requestAnimationFrame(flush);
   }
 
-  function queueChanges(list) {
+  function queueChanges(list, own) {
+    if (own) list = list.filter((m) => m.type === "childList");
     for (const m of list) {
+      if (m.type === "childList") { m.addedNodes.forEach((n) => add(n)); continue; }
+      const now = m.target.getAttribute(m.attributeName);
+      if (now === m.oldValue) continue;
       // Inline styles change all the time while things move; only colour changes matter
-      if (m.attributeName === "style" && !/(^|;)\s*(background|color)/.test(m.target.getAttribute("style") || "") && !/(^|;)\s*(background|color)/.test(m.oldValue || "")) continue;
-      if (m.type === "childList") m.addedNodes.forEach(add);
-      else if (m.target === root) { if (document.body) add(document.body); }
-      else add(m.target);
+      if (m.attributeName === "style" && colours(now) === colours(m.oldValue)) continue;
+      if (m.target === root) { if (document.body) add(document.body, true); }
+      else add(m.target, true);
     }
   }
-  const observer = new MutationObserver(queueChanges);
+  const colours = (style) => (style || "").split(";").filter((x) => /^\s*(background|color)/.test(x)).join();
+  const watcher = watchPage(queueChanges, { childList: true, attributes: true, attributeOldValue: true,
+    attributeFilter: ["class", "style", "aria-expanded", "aria-selected", "aria-current", "aria-pressed", "data-state", "data-headlessui-state", "data-active", "data-selected"] });
 
   // Rows that light up under the pointer would show light text on a light colour
   function hover(e) {
-    if (!on) return;
+    if (!on || (!hovered.size && e.target.closest?.(".gm-style"))) return;
     for (const n of hovered) if (!n.matches(":hover")) { n.removeAttribute("data-bfm-hover"); hovered.delete(n); }
     for (let n = e.target; n?.nodeType === 1 && n !== document.body; n = n.parentElement) {
       if (hovered.has(n) || !onLight.get(n) || n.matches(SKIP)) continue;
@@ -181,12 +247,12 @@ const Dark = (() => {
     on = value;
     root.toggleAttribute("data-bfm-theme", on);
     if (on) {
-      observer.observe(root, { childList: true, subtree: true, attributes: true, attributeOldValue: true,
-        attributeFilter: ["class", "style", "aria-expanded", "aria-selected", "aria-current", "aria-pressed", "data-state", "data-headlessui-state", "data-active", "data-selected"] });
+      watcher.start();
       document.addEventListener("mouseover", hover, true);
       if (document.body) add(document.body);
     } else {
-      observer.disconnect();
+      watcher.stop();
+      line = [];
       document.removeEventListener("mouseover", hover, true);
       for (const n of document.querySelectorAll("[data-bfm-dark]")) unmark(n);
       for (const n of document.querySelectorAll("[data-bfm-logo]")) n.removeAttribute("data-bfm-logo");

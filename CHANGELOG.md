@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.4
+- Much less work in the background, which could make the live map and long lists stutter
+
 ## 0.10.3
 - Dark mode: the blue section bars in the live map's flight panel are now a muted violet
 
