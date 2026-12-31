@@ -27,7 +27,7 @@ SH="/tmp/ff/t2/dark_"
 try:
   d.install_addon(z,temporary=True)
   d.get(U.replace('/data/','/ACA126/432e2089'));time.sleep(1.5)
-  print('panel',J(AUDIT),J("return Object.fromEntries(['chip','find','route','circle','cell','bar','blue','ic1','ic2','sec1','sec2'].map(i=>[i,getComputedStyle(document.getElementById(i)).backgroundColor]))"),J("return [getComputedStyle(icon).filter,getComputedStyle(vec).fill]"));d.save_screenshot(SH+sys.argv[3]+'.png')
+  print('panel',J(AUDIT),J("return Object.fromEntries(['chip','find','route','circle','cell','bar','blue','bluecell','badge','ic1','ic2','sec1','sec2'].map(i=>[i,getComputedStyle(document.getElementById(i)).backgroundColor]))"),J("return [getComputedStyle(icon).filter,getComputedStyle(vec).fill]"));d.save_screenshot(SH+sys.argv[3]+'.png')
   if sys.argv[3]=='framed':
     d.set_context('chrome');J("gBrowser.addTab('moz-extension://11111111-2222-3333-4444-555555555555/popup.html',{triggeringPrincipal:Services.scriptSecurityManager.getSystemPrincipal()})");d.set_context('content');time.sleep(1.2)
     main=d.current_window_handle;d.switch_to.window([w for w in d.window_handles if w!=main][0])

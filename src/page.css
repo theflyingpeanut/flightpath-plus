@@ -12,6 +12,8 @@
 :root[data-bfm-theme] { color-scheme: dark; background: #181818 !important; }
 :root[data-bfm-theme] body { background-color: #181818 !important; }
 :root[data-bfm-theme] [data-bfm-dark~="bg"] { background-color: var(--bfm-bg) !important; }
+:root[data-bfm-theme] [data-bfm-dark~="bar"] { background-color: #4a3a78 !important; }
+:root[data-bfm-theme] [data-bfm-dark~="bar"]:hover { background-color: #584690 !important; }
 :root[data-bfm-theme] [data-bfm-dark~="ink"] { color: var(--bfm-ink) !important; }
 :root[data-bfm-theme] [data-bfm-dark~="line"] { border-color: var(--bfm-line) !important; }
 :root[data-bfm-theme] [data-bfm-dark~="fill"] { fill: #ddd !important; }

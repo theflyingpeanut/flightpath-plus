@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Flightpath+",
-  "version": "0.10.2",
+  "version": "0.10.3",
   "description": "Average flight times, easier zooming, fuller flight lists and a dark mode for Flightradar24. Unofficial.",
   "browser_specific_settings": {
     "gecko": {

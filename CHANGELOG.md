@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.3
+- Dark mode: the blue section bars in the live map's flight panel are now a muted violet
+
 ## 0.10.2
 - "Report a bug" opens the bug report form on GitHub
 

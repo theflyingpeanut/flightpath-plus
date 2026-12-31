@@ -53,6 +53,19 @@ const Dark = (() => {
     return !r.width || !r.height || r.width * r.height > 3000;
   }
 
+  // Flightradar24's bright blue section bars in the live map's flight panel, and blue parts inside them.
+  // Small blue badges and buttons keep their colour.
+  const live = Parse.isLiveMap(location.pathname);
+  const bars = new WeakSet();
+  function bar(e, bg) {
+    bars.delete(e);
+    if (!live || !bg || bg.a <= 0.5 || bg.h < 195 || bg.h > 225 || bg.s < 0.35 || bg.l < 0.3 || bg.l > 0.62) return false;
+    const r = e.getBoundingClientRect();
+    if (!bars.has(e.parentElement) && !(r.width >= 240 && r.width <= 600 && r.height >= 20)) return false;
+    bars.add(e);
+    return true;
+  }
+
   function plan(e, out) {
     const parent = e.parentElement;
     const context = e === document.body ? true : onLight.get(parent) ?? true;
@@ -72,6 +85,7 @@ const Dark = (() => {
       // A coloured surface that stays as it is: text on it must not inherit our light ink
       else if (context) { marks.push("ink"); vars["--bfm-ink"] = cs.color; }
     }
+    if (!light && bar(e, bg)) marks.push("bar");
     onLight.set(e, light);
     if (light) {
       const text = parse(cs.color);
